@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot</title>
+
+<style>
+body {
+  font-family: sans-serif;
+  text-align: center;
+  background: #0d0f1a;
+  color: white;
+}
+
+select, button {
+  margin: 10px;
+  padding: 10px;
+  font-size: 16px;
+}
+
+#cards {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.card {
+  width: 90px;
+  height: 140px;
+  background: #222;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+  padding: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Tarot</h2>
+
+<select id="deck">
+  <option value="rider">ライダー</option>
+  <option value="clean">きれいめ</option>
+  <option value="pop">ポップ</option>
+</select>
+
+<br>
+
+<button onclick="shuffleCards()">シャッフル</button>
+
+<div id="cards"></div>
+
+<script>
+const cardsData = [
+  { name: "0 愚者", file: "00_fool.png" },
+  { name: "1 魔術師", file: "01_magician.png" },
+  { name: "2 女教皇", file: "02_priestess.png" }
+];
+
+let currentDeck = "rider";
+
+document.getElementById("deck").addEventListener("change", (e) => {
+  currentDeck = e.target.value;
+  renderCards();
+});
+
+function shuffleCards() {
+  cardsData.sort(() => Math.random() - 0.5);
+  renderCards();
+}
+
+function renderCards() {
+  const container = document.getElementById("cards");
+  container.innerHTML = "";
+
+  cardsData.forEach((card, index) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.draggable = true;
+
+    let opened = false;
+
+    div.innerText = "🂠";
+
+    div.onclick = () => {
+      if (!opened) {
+        div.innerHTML = `
+          <img src="cards/${currentDeck}/${card.file}" width="80"><br>
+          ${card.name}
+        `;
+        opened = true;
+      }
+    };
+
+    div.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", index);
+    });
+
+    div.addEventListener("dragover", (e) => e.preventDefault());
+
+    div.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const from = e.dataTransfer.getData("text");
+      const to = index;
+
+      const temp = cardsData[from];
+      cardsData[from] = cardsData[to];
+      cardsData[to] = temp;
+
+      renderCards();
+    });
+
+    container.appendChild(div);
+  });
+}
+
+renderCards();
+</script>
+
+</body>
+</html>
